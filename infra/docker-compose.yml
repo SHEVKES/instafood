@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: instafood-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: instafood
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - instafood-net
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: instafood-backend
+    restart: unless-stopped
+    env_file:
+      - backend.env
+    depends_on:
+      - mongo
+    networks:
+      - instafood-net
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: instafood-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"   # תיכנסי אח"כ ל-http://localhost:8080
+    networks:
+      - instafood-net
+
+networks:
+  instafood-net:
+
+volumes:
+  mongo_data:
